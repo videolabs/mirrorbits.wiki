@@ -8,38 +8,42 @@ The repository contains a `Dockerfile` to dockerize the mirrorbits server and th
 
 The only external components required on the host machine are a Redis container and the path to a repository that will be mounted inside the mirrorbits container.
 
-First step, we need a Redis server:
+First step, we need a Docker network:
 
-    $ docker run --name redis -d redis
+    $ docker network create mirrorbits
+
+Then a redis server:
+
+    $ docker run --name redis --net mirrorbits -d redis
 
 Then we need to build the mirrorbits docker image. From within the mirrorbits source directory:
 
     $ docker build -t mirrorbits .
 
-Now we need to start the container using:
-* a link to the redis instance (created previously)
-* a local path that contains the repository that will be served by mirrorbits
+Now we need to start the container in the same network:
 
-You just need to replace `/path/to/repo/on/host` in the following line:
+Just replace `/path/to/repo` in the following line:
 
-    $ docker run --name mirrorbits --link redis:redis -v /path/to/repo/on/host:/srv/repo -i -t mirrorbits
+    $ docker run --name mirrorbits --net mirrorbits -p 8080:8080 -v /path/to/repo:/srv/repo -i -t mirrorbits
 
-Mirrorbits should start indexing your repository and should be listening on port 8080. To find out the IP address of that container you can use the following command:
+Same thing but you can also provide your own configuration file:
 
-    $ docker inspect --format '{{ .NetworkSettings.IPAddress }}' mirrorbits
+    $ docker run --name mirrorbits --net mirrorbits -p 8080:8080 -v /path/to/repo:/srv/repo -v /path/to/mirrorbits.conf:/etc/mirrorbits.conf -i -t mirrorbits
 
-To validate that the container is running correctly, you can open your web browser to `http://<container_ip>:8080/?mirrorstats`, this should display an empty world map.
+Mirrorbits should start indexing your repository and should be listening on port localhost:8080.
+
+To validate that the container is running correctly, you can open your web browser to `http://localhost:8080/?mirrorstats`, this should display an empty world map.
 
 Finally you can use the CLI to add your first mirror:
 
-    $ docker exec -i -t mirrorbits /bin/bash`
+    $ docker exec -i -t mirrorbits /bin/bash
     $ mirrorbits version
-    Version: v0.3-104-g59ba21b
-    Build: 59ba21b-master
-    GoVersion: go1.7.4
+    Version: v0.4-78-g7e02f1b-dirty
+    Build: 7e02f1b-master
+    GoVersion: go1.11.2
     Operating System: linux
     Architecture: amd64
-    Gomaxprocs: 4
+    Gomaxprocs: 8
     $ mirrorbits add
     
     Usage: mirrorbits add [OPTIONS] IDENTIFIER
