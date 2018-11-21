@@ -1,6 +1,9 @@
 Before upgrading from one version to another, please check the guide below.
 
 # Upgrading to version 0.5
+
+:warning: GeoIP legacy is not supported anymore, please use GeoIP2 databases.
+
 :warning: This is the first release to include a database upgrade strategy and it requires special attention. Versions prior to 0.5 are not aware of database versioning and cannot act accordingly if they run on a newer database model.
 
 Expected downtime: < 5 minutes
