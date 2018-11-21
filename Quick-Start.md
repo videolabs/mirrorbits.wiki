@@ -22,20 +22,22 @@ Great! Now it must be kept in sync regularly with the master. Add the following 
 
 ## Installing mirrorbits
 
-Since Mirrorbits is quite new, it is not yet packaged into Linux distributions so you'll have to build it manually but don't worry it's really simple.
+Mirrorbits is not yet packaged into Linux distributions so you'll have to build it manually but don't worry it's quite simple.
 
 You'll need to install few packages before we begin:
 
 Debian/Ubuntu:
 ```
-$ apt-get install golang-go redis-server libgeoip-dev
-$ /etc/init.d/redis-server start
+$ sudo add-apt-repository ppa:gophers/archive
+$ sudo apt-get update
+$ sudo apt-get install golang-1.10-go redis-server geoipupdate
+$ systemctl start redis-server
 ```
 
 Archlinux:
 ```
-$ pacman -S go redis geoip
-$ systemctl start redis.service
+$ pacman -S go redis geoip2-database
+$ systemctl start redis
 ```
 
 It's time to download and build mirrorbits!
@@ -44,12 +46,10 @@ It's time to download and build mirrorbits!
 $ mkdir ~/go && cd ~/go
 $ export GOPATH=`pwd`
 $ go get github.com/etix/mirrorbits
-$ go install -v github.com/etix/mirrorbits
-
-$ sudo cp bin/mirrorbits /usr/bin/
-$ sudo cp src/github.com/etix/mirrorbits/mirrorbits.conf /etc/
-$ sudo cp -r src/github.com/etix/mirrorbits/templates /usr/share/mirrorbits
+$ cd $GOPATH/src/github.com/etix/mirrorbits
+$ sudo make install PREFIX=/usr
 ```
+If the last command failed, consider adding `Defaults env_keep += "GOPATH"` to your `/etc/sudoers`.
 
 ## Configure
 
@@ -59,7 +59,7 @@ Open **/etc/mirrorbits.conf** with your favorite text editor and be sure that th
 
 We're almost ready! Now let's start mirrorbits.
 ```
-$ mirrorbits -D
+$ mirrorbits daemon
 ```
 During its first start mirrorbits will index all the files within the repository, this can take from few seconds to several minutes depending on the size of the repo.
 
