@@ -30,7 +30,7 @@ Debian/Ubuntu:
 ```
 $ sudo add-apt-repository ppa:gophers/archive
 $ sudo apt-get update
-$ sudo apt-get install golang-1.10-go redis-server geoipupdate govendor
+$ sudo apt-get install golang-1.10-go redis-server geoipupdate govendor protobuf-compiler
 $ systemctl start redis-server
 ```
 
