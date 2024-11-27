@@ -1,6 +1,6 @@
 # Quick Start
 
-## Setup you local repository
+## Setup your local repository
 
 Before we start you'll need a full copy of the repository you want to distribute. Its content must be identical to the one that will be available on the mirrors.
 
